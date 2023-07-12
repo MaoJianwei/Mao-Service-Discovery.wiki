@@ -1,43 +1,39 @@
+# Software Architecture
 
-// true: up, not loopback
-func judgeNic(intf net.Interface) bool {
-	return (intf.Flags&net.FlagUp != 0) && // Mao: not reliable. it is administrative state, not running state. 2022.06.21 // a chance for golang contribution
-		(intf.Flags&net.FlagLoopback == 0)
-}
+## Core
+1. Service Registry
+2. Server Entry
+3. General Client Entry
+4. API set
+   - aud-data-module
+   - config-module
+   - email-module
+   - gateway-module
+   - grpc-ka-module
+   - icmp-ka-module
+   - restful-server-module
+   - topo-module
+   - wechat-module
 
-func judgeIPv6(ip *net.IP) bool {
-	return ip.To4() == nil
-}
+## Utilities
+1. Service Registry util
+2. Mao Log util
+3. InfluxDB util
+4. SOAP util
 
-// Get GUA, ULA
-// not loopback, link-local
-func getIPv6AddressGuaUla() (addresses []string) {
-	result := []string{}
+## Modules
+1. AuxDataProcessor
+   - environment-temp
+2. Config
+3. Email
+4. gRPC-KeepAlive
+5. ICMP-KeepAlive
+6. Restful Server
+7. Network Gateway Information
+   - TP-Link
+8. WeChat Message
+9. Service Topology Show
+   - ONOS
 
-	intfs, err := net.Interfaces()
-	if err != nil {
-		log.Printf("Fail to get Interfaces, %s\n", err.Error())
-		return result
-	}
-	for _, intf := range intfs {
-		log.Printf("NIC name: %s, flags: %s\n", intf.Name, intf.Flags)
-		if judgeNic(intf) {
-			addrs, err := intf.Addrs()
-			if err != nil {
-				log.Printf("Fail to get Addrs, %s\n", err.Error())
-				continue
-			}
-			for _, addr := range addrs {
-				if ip, ok := addr.(*net.IPNet); ok {
-					if judgeIPv6(&ip.IP) && (ip.IP.IsGlobalUnicast() || ip.IP.IsPrivate()) { // allow GUA, ULA
-						result = append(result, ip.IP.String())
-					} else {
-						//log.Println("Filtered: ", ip.IP.String())
-					}
-				}
-			}
-		}
-	}
-	log.Println("Available IPv6 addresses: ", result)
-	return result
-}
+## Enhanced Golang
+1. SMTP library
